@@ -1,0 +1,4 @@
+Hi, I am Jason Miller (employee_id: EMP-84920).
+You can reach me at jason.miller@company.io or +20 101 234 5678.
+My National ID is 29905121234567 and my backup IP is 192.168.14.22.
+Please send the invoice to 87 Avenida De La Estrella, Madrid.

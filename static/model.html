@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model — DataShield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="18" height="24" rx="3" stroke="#ffffff" stroke-width="2.4" />
+          <line x1="8" y1="11" x2="17" y2="11" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" />
+          <line x1="8" y1="16" x2="15" y2="16" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" />
+          <line x1="8" y1="21" x2="13" y2="21" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" />
+          <path d="M24 14L32 17.2V23.2C32 27.9 28.6 31.3 24 33C19.4 31.3 16 27.9 16 23.2V17.2L24 14Z" fill="#14161a" stroke="#facc15" stroke-width="2.2" />
+          <rect x="21.5" y="21.5" width="5" height="4.5" rx="1" fill="#facc15" />
+          <path d="M22.5 21.5V20C22.5 19.2 23.2 18.5 24 18.5C24.8 18.5 25.5 19.2 25.5 20V21.5" stroke="#facc15" stroke-width="1.6" />
+          <rect x="26" y="6" width="3" height="3" rx="0.6" fill="#facc15" />
+          <rect x="30" y="9" width="2.5" height="2.5" rx="0.5" fill="#fde047" />
+        </svg>
+        <span class="brand-name">Data<span>Shield</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="tool.html">Tool</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="model.html" class="active">Model</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <span id="modelStatusBadge" class="status-badge">Loading...</span>
+      <h1>The detection model</h1>
+      <p id="modelMetaText" class="muted">
+        Token-level Logistic Regression + Character N-Gram TF-IDF trained on annotated PII documents.
+      </p>
+    </div>
+
+    <section class="steps-list">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <strong>Data</strong>
+        <p class="muted">100k train &amp; 100k test PII documents across US and international locales.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <strong>Prepare</strong>
+        <p class="muted">Offset-preserving tokenization, span alignment, context windows &amp; char TF-IDF.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <strong>Train</strong>
+        <p class="muted">Multiclass Logistic Regression classifier serialized via joblib.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <strong>Evaluate</strong>
+        <p class="muted">Held-out test Precision, Recall, and F1 computed across PII classes.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <strong>Connect</strong>
+        <p class="muted">Served live via FastAPI and fused with deterministic Regex rules.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Evaluation Results</h2>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Precision</div>
+          <div class="metric-val" id="metricPrecision">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Recall</div>
+          <div class="metric-val" id="metricRecall">—</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">F1 Score</div>
+          <div class="metric-val" id="metricF1">—</div>
+        </div>
+      </div>
+
+      <h3>Per-Label Breakdown</h3>
+      <table class="metrics-table">
+        <thead>
+          <tr>
+            <th>Label</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1</th>
+            <th>Support</th>
+          </tr>
+        </thead>
+        <tbody id="perLabelBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>DataShield — Personal Data Redaction Tool</footer>
+  <script src="app.js"></script>
+</body>
+</html>

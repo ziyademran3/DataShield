@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataShield — Redact • Protect • Stay Private</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="18" height="24" rx="3" stroke="#ffffff" stroke-width="2.4" />
+          <line x1="8" y1="11" x2="17" y2="11" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" />
+          <line x1="8" y1="16" x2="15" y2="16" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" />
+          <line x1="8" y1="21" x2="13" y2="21" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" />
+          <path d="M24 14L32 17.2V23.2C32 27.9 28.6 31.3 24 33C19.4 31.3 16 27.9 16 23.2V17.2L24 14Z" fill="#14161a" stroke="#facc15" stroke-width="2.2" />
+          <rect x="21.5" y="21.5" width="5" height="4.5" rx="1" fill="#facc15" />
+          <path d="M22.5 21.5V20C22.5 19.2 23.2 18.5 24 18.5C24.8 18.5 25.5 19.2 25.5 20V21.5" stroke="#facc15" stroke-width="1.6" />
+          <rect x="26" y="6" width="3" height="3" rx="0.6" fill="#facc15" />
+          <rect x="30" y="9" width="2.5" height="2.5" rx="0.5" fill="#fde047" />
+        </svg>
+        <span class="brand-name">Data<span>Shield</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="tool.html">Tool</a>
+        <a href="how-it-works.html">How it works</a>
+        <a href="model.html">Model</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow">Redact • Protect • Stay Private</span>
+      <h1>Detect and redact personal data from text in seconds.</h1>
+      <p>
+        DataShield combines deterministic pattern matching with a trained machine learning
+        token classifier to mask emails, national IDs, phone numbers, names, addresses,
+        and credentials before text leaves your workflow.
+      </p>
+      <div class="actions">
+        <a href="tool.html" class="btn btn-primary">Open Redaction Tool</a>
+        <a href="model.html" class="btn">View Model Metrics</a>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <article class="card">
+        <h3>Hybrid Detection</h3>
+        <p class="muted">
+          Exact Regex rules catch structured identifiers (emails, Egyptian National IDs,
+          cards, IPs), while Logistic Regression + Char TF-IDF handles contextual PII like
+          names, organizations, and addresses.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Flexible Redaction</h3>
+        <p class="muted">
+          Switch between readable entity tags like <code>[EMAIL]</code> or solid black
+          redaction bars, and toggle individual PII categories on or off live.
+        </p>
+      </article>
+      <article class="card">
+        <h3>Verified Evaluation</h3>
+        <p class="muted">
+          Trained and benchmarked on a 100k-document PII corpus with transparent
+          Precision, Recall, and F1 scores reported directly from test evaluation.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer>DataShield — Personal Data Redaction Tool</footer>
+</body>
+</html>
