@@ -94,9 +94,11 @@ class HybridRedactor:
                     )
         return candidates
 
-    def _detect_ml(self, text: str) -> list[_CandidateSpan]:
+    def _detect_ml(self, text: str, ml_threshold: float | None = None) -> list[_CandidateSpan]:
         if not self.model_bundle:
             return []
+
+        threshold = self.ml_threshold if ml_threshold is None else ml_threshold
 
         tokens = tokenize_with_offsets(text)
         if not tokens:
@@ -121,7 +123,7 @@ class HybridRedactor:
             best_idx = max(range(len(prob_row)), key=lambda idx: prob_row[idx])
             best_cls = str(classes[best_idx])
             best_prob = float(prob_row[best_idx])
-            if best_cls != "O" and best_prob >= self.ml_threshold:
+            if best_cls != "O" and best_prob >= threshold:
                 token_preds.append((best_cls, best_prob, start, end))
             else:
                 token_preds.append(("O", best_prob, start, end))
@@ -183,9 +185,34 @@ class HybridRedactor:
         return accepted
 
     @staticmethod
-    def _format_replacement(original: str, label: str, style: str) -> str:
+    def _partial_mask(original: str, type_key: str) -> str:
+        if type_key == "email" or "@" in original:
+            local, _, domain = original.partition("@")
+            prefix = local[0] if local else ""
+            return f"{prefix}***@{domain}"
+        if type_key == "ip" and original.count(".") == 3:
+            parts = original.split(".")
+            return f"{parts[0]}.{parts[1]}.*.*"
+        if type_key in {"phone", "nid", "card", "id_number"}:
+            if len(original) > 5:
+                return "*" * min(max(len(original) - 4, 2), 8) + original[-4:]
+            if len(original) > 2:
+                return "*" * (len(original) - 2) + original[-2:]
+            return "*" * len(original)
+        if len(original) <= 2:
+            return "*" * len(original)
+        if len(original) <= 5:
+            return original[0] + "*" * (len(original) - 1)
+        return f"{original[0]}***{original[-1]}"
+
+    @staticmethod
+    def _format_replacement(
+        original: str, label: str, style: str, type_key: str = ""
+    ) -> str:
         if style == "bars":
             return "█" * min(len(original), 16)
+        if style == "partial":
+            return HybridRedactor._partial_mask(original, type_key)
         return f"[{label}]"
 
     def redact(
@@ -193,6 +220,8 @@ class HybridRedactor:
         text: str,
         style: str = "labels",
         disabled_types: list[str] | None = None,
+        allowlist: list[str] | None = None,
+        ml_threshold: float | None = None,
     ) -> RedactResponse:
         if not text:
             return RedactResponse(
@@ -205,8 +234,18 @@ class HybridRedactor:
             )
 
         disabled = {t.strip().lower() for t in (disabled_types or [])}
-        all_candidates = self._detect_regex(text) + self._detect_ml(text)
-        filtered = [c for c in all_candidates if c.type_key not in disabled]
+        allow_terms = [term.strip().lower() for term in (allowlist or []) if term.strip()]
+        all_candidates = self._detect_regex(text) + self._detect_ml(
+            text, ml_threshold=ml_threshold
+        )
+        filtered = [
+            c
+            for c in all_candidates
+            if c.type_key not in disabled
+            and not any(
+                term in text[c.start : c.end].strip().lower() for term in allow_terms
+            )
+        ]
         resolved = self._resolve_overlaps(filtered)
 
         parts: list[TextPart] = []
@@ -220,7 +259,9 @@ class HybridRedactor:
                 parts.append(TextPart(is_redacted=False, text=text[cursor : span.start]))
 
             original = text[span.start : span.end]
-            replacement = self._format_replacement(original, span.label, style)
+            replacement = self._format_replacement(
+                original, span.label, style, type_key=span.type_key
+            )
 
             parts.append(
                 TextPart(

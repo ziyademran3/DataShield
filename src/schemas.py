@@ -8,13 +8,23 @@ from pydantic import BaseModel, Field
 
 class RedactRequest(BaseModel):
     text: str = Field(..., description="Input text to scan and redact.")
-    style: Literal["labels", "bars"] = Field(
+    style: Literal["labels", "bars", "partial"] = Field(
         default="labels",
-        description="Redaction replacement style: [LABEL] or solid black bars.",
+        description="Redaction replacement style: [LABEL], solid black bars, or partial masking.",
     )
     disabled_types: list[str] = Field(
         default_factory=list,
         description="List of type keys (e.g. 'email', 'person') to exclude from redaction.",
+    )
+    allowlist: list[str] = Field(
+        default_factory=list,
+        description="Case-insensitive terms or domains to exclude from redaction.",
+    )
+    ml_threshold: float = Field(
+        default=0.55,
+        ge=0.1,
+        le=0.99,
+        description="Minimum confidence threshold for ML token predictions.",
     )
 
 

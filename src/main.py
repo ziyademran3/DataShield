@@ -86,6 +86,8 @@ def redact_text(req: RedactRequest) -> RedactResponse:
         text=req.text,
         style=req.style,
         disabled_types=req.disabled_types,
+        allowlist=req.allowlist,
+        ml_threshold=req.ml_threshold,
     )
 
 

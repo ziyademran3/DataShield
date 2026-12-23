@@ -43,9 +43,14 @@
     </div>
 
     <div class="controls-bar">
-      <div class="segmented" role="group" aria-label="Redaction style">
-        <button type="button" class="active" data-style="labels" data-i18n="style_labels">Labels [EMAIL]</button>
-        <button type="button" data-style="bars" data-i18n="style_bars">Black bars ████</button>
+      <div class="toolbar">
+        <div class="segmented" role="group" aria-label="Redaction style">
+          <button type="button" class="active" data-style="labels" data-i18n="style_labels">Labels [EMAIL]</button>
+          <button type="button" data-style="bars" data-i18n="style_bars">Black bars ████</button>
+          <button type="button" data-style="partial" data-i18n="style_partial">Partial (j***@)</button>
+        </div>
+        <input type="file" id="fileInput" accept=".txt,.csv,.json,.md,.log" hidden />
+        <button type="button" class="btn btn-sm" id="uploadBtn" data-i18n="btn_upload">Upload file</button>
       </div>
       <div class="toolbar">
         <button type="button" class="btn btn-sm" id="sampleBtn" data-i18n="btn_sample">Load sample</button>
@@ -54,12 +59,36 @@
       </div>
     </div>
 
+    <section class="card settings-strip">
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <label for="thresholdSlider" data-i18n="threshold_label">ML Confidence Threshold</label>
+          <span class="threshold-badge" id="thresholdValue">55%</span>
+        </div>
+        <input type="range" id="thresholdSlider" min="0.10" max="0.95" step="0.05" value="0.55" />
+      </div>
+
+      <div class="setting-group">
+        <label for="allowlistInput" data-i18n="allowlist_label">Allowlist (Never redact)</label>
+        <div class="allowlist-row">
+          <input type="text" id="allowlistInput" class="text-input" data-i18n-placeholder="allowlist_placeholder" placeholder="e.g. company.io, DataShield" />
+          <button type="button" class="btn btn-sm" id="addAllowlistBtn" data-i18n="btn_add">Add</button>
+        </div>
+        <div id="allowlistChips" class="chips-wrap"></div>
+      </div>
+    </section>
+
     <section class="tool-grid">
       <div class="card">
         <div class="panel-head">
-          <h2 data-i18n="panel_input">Input Text</h2>
+          <div class="toolbar">
+            <h2 data-i18n="panel_input">Input Text</h2>
+            <span class="file-badge" id="loadedFileName" hidden></span>
+          </div>
         </div>
-        <textarea id="inputText" class="input-box" data-i18n-placeholder="input_placeholder" placeholder="Paste text containing emails, phone numbers, national IDs, names, or addresses..."></textarea>
+        <div class="drop-zone" id="dropZone">
+          <textarea id="inputText" class="input-box" data-i18n-placeholder="input_placeholder" placeholder="Paste text or drop a .txt, .csv, or .json file here..."></textarea>
+        </div>
       </div>
 
       <div class="card">
@@ -68,10 +97,35 @@
           <div class="toolbar">
             <span class="muted" id="totalFound">0 items</span>
             <button type="button" class="btn btn-sm" id="copyBtn" data-i18n="btn_copy" disabled>Copy output</button>
+            <button type="button" class="btn btn-sm" id="downloadTxtBtn" data-i18n="btn_download_txt" disabled>Download .txt</button>
+            <button type="button" class="btn btn-sm" id="downloadJsonBtn" data-i18n="btn_download_json" disabled>Export JSON</button>
           </div>
         </div>
         <div id="outputBox" class="output-box" data-i18n="output_placeholder">Redacted output will appear here...</div>
         <div id="typePills" class="pills"></div>
+      </div>
+    </section>
+
+    <section class="card audit-card" id="auditSection" hidden>
+      <div class="panel-head">
+        <h2 data-i18n="audit_title">Detection Audit Log</h2>
+        <span class="muted" id="auditMeta"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="metrics-table audit-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-i18n="th_category">Category</th>
+              <th data-i18n="th_detected">Detected</th>
+              <th data-i18n="th_replacement">Replacement</th>
+              <th data-i18n="th_source">Source</th>
+              <th data-i18n="th_confidence">Confidence</th>
+              <th data-i18n="th_action">Action</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
       </div>
     </section>
   </main>

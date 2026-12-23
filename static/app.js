@@ -33,6 +33,24 @@ const I18N = {
     tool_desc: "Paste any text below, choose a masking style, and filter detected PII categories.",
     style_labels: "Labels [EMAIL]",
     style_bars: "Black bars ████",
+    style_partial: "Partial (j***@)",
+    threshold_label: "ML Confidence Threshold",
+    allowlist_label: "Allowlist (Never redact)",
+    allowlist_placeholder: "e.g. company.io, DataShield",
+    btn_add: "Add",
+    btn_upload: "Upload file",
+    btn_download_txt: "Download .txt",
+    btn_download_json: "Export JSON",
+    audit_title: "Detection Audit Log",
+    th_category: "Category",
+    th_detected: "Detected",
+    th_replacement: "Replacement",
+    th_source: "Source",
+    th_confidence: "Confidence",
+    th_action: "Action",
+    btn_allow: "Allow",
+    file_too_large: "File is too large (max 2 MB).",
+    file_read_error: "Could not read file as text.",
     btn_sample: "Load sample",
     btn_clear: "Clear",
     btn_redact: "Redact now",
@@ -101,6 +119,24 @@ const I18N = {
     tool_desc: "الصق أي نص بالأسفل، واختر شكل الإخفاء، وتحكم في الفئات المكتشفة.",
     style_labels: "وسوم [EMAIL]",
     style_bars: "أشرطة سوداء ████",
+    style_partial: "إخفاء جزئي (j***@)",
+    threshold_label: "حساسية نموذج الذكاء الاصطناعي",
+    allowlist_label: "قائمة الاستثناءات (لا تُحجب)",
+    allowlist_placeholder: "مثال: company.io, DataShield",
+    btn_add: "إضافة",
+    btn_upload: "رفع ملف",
+    btn_download_txt: "تحميل .txt",
+    btn_download_json: "تصدير JSON",
+    audit_title: "سجل التدقيق والعناصر المكتشفة",
+    th_category: "الفئة",
+    th_detected: "النص المكتشف",
+    th_replacement: "الاستبدال",
+    th_source: "المصدر",
+    th_confidence: "نسبة الثقة",
+    th_action: "إجراء",
+    btn_allow: "استثناء",
+    file_too_large: "حجم الملف كبير جداً (الحد الأقصى 2 ميجابايت).",
+    file_read_error: "تعذّر قراءة الملف كنص.",
     btn_sample: "تحميل مثال",
     btn_clear: "مسح",
     btn_redact: "إخفاء الآن",
@@ -145,12 +181,28 @@ const I18N = {
   },
 };
 
+function loadSavedAllowlist() {
+  try {
+    const raw = localStorage.getItem("datashield_allowlist");
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string" && x.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+const savedThreshold = parseFloat(localStorage.getItem("datashield_threshold") || "0.55");
+
 const state = {
   lang: localStorage.getItem("datashield_lang") === "en" ? "en" : "ar",
   style: "labels",
   disabledTypes: new Set(),
+  allowlist: loadSavedAllowlist(),
+  mlThreshold: Number.isFinite(savedThreshold) ? savedThreshold : 0.55,
   lastRedactedText: "",
+  lastResponse: null,
   lastTotal: 0,
+  loadedFileName: null,
   modelData: null,
   abortController: null,
 };
@@ -188,6 +240,9 @@ function applyLanguage(lang) {
   if (state.modelData) {
     renderModelInfo(state.modelData);
   }
+  if (state.lastResponse) {
+    renderAuditTable(state.lastResponse.entities || []);
+  }
 }
 
 async function runRedaction() {
@@ -197,6 +252,9 @@ async function runRedaction() {
   const pillsEl = document.getElementById("typePills");
   const redactBtn = document.getElementById("redactBtn");
   const copyBtn = document.getElementById("copyBtn");
+  const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+  const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+  const auditSection = document.getElementById("auditSection");
   if (!inputEl || !outputEl) return;
 
   const text = inputEl.value;
@@ -207,8 +265,12 @@ async function runRedaction() {
     }
     outputEl.textContent = t("output_placeholder");
     state.lastRedactedText = "";
+    state.lastResponse = null;
     state.lastTotal = 0;
     if (copyBtn) copyBtn.disabled = true;
+    if (downloadTxtBtn) downloadTxtBtn.disabled = true;
+    if (downloadJsonBtn) downloadJsonBtn.disabled = true;
+    if (auditSection) auditSection.hidden = true;
     if (totalEl) totalEl.textContent = formatTotal(0);
     if (pillsEl) pillsEl.innerHTML = "";
     return;
@@ -234,15 +296,21 @@ async function runRedaction() {
         text,
         style: state.style,
         disabled_types: Array.from(state.disabledTypes),
+        allowlist: state.allowlist,
+        ml_threshold: state.mlThreshold,
       }),
     });
     if (!resp.ok) {
       throw new Error(`HTTP ${resp.status}`);
     }
     const data = await resp.json();
+    state.lastResponse = data;
     state.lastRedactedText = data.redacted_text || "";
     state.lastTotal = data.total || 0;
-    if (copyBtn) copyBtn.disabled = !state.lastRedactedText;
+    const hasOutput = Boolean(state.lastRedactedText);
+    if (copyBtn) copyBtn.disabled = !hasOutput;
+    if (downloadTxtBtn) downloadTxtBtn.disabled = !hasOutput;
+    if (downloadJsonBtn) downloadJsonBtn.disabled = !hasOutput;
 
     outputEl.innerHTML = "";
     for (const part of data.parts || []) {
@@ -264,6 +332,7 @@ async function runRedaction() {
     if (pillsEl) {
       renderPills(pillsEl, data.types || []);
     }
+    renderAuditTable(data.entities || []);
   } catch (err) {
     if (err?.name === "AbortError") return;
     outputEl.textContent = t("api_error");
@@ -319,6 +388,179 @@ function renderPills(container, activeTypes) {
   }
 }
 
+function saveAllowlist() {
+  try {
+    localStorage.setItem("datashield_allowlist", JSON.stringify(state.allowlist));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function addAllowlistTerm(term) {
+  const cleaned = (term || "").trim();
+  if (!cleaned) return;
+  const exists = state.allowlist.some((x) => x.toLowerCase() === cleaned.toLowerCase());
+  if (!exists) {
+    state.allowlist.push(cleaned);
+    saveAllowlist();
+    renderAllowlistChips();
+  }
+}
+
+function renderAllowlistChips() {
+  const container = document.getElementById("allowlistChips");
+  if (!container) return;
+  container.innerHTML = "";
+  for (const term of state.allowlist) {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    const textSpan = document.createElement("span");
+    textSpan.textContent = term;
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "×";
+    removeBtn.setAttribute("aria-label", `Remove ${term}`);
+    removeBtn.addEventListener("click", () => {
+      state.allowlist = state.allowlist.filter((x) => x !== term);
+      saveAllowlist();
+      renderAllowlistChips();
+      if (document.getElementById("inputText")?.value.trim()) {
+        runRedaction();
+      }
+    });
+    chip.append(textSpan, removeBtn);
+    container.appendChild(chip);
+  }
+}
+
+function renderAuditTable(entities) {
+  const section = document.getElementById("auditSection");
+  const tbody = document.getElementById("auditBody");
+  const metaEl = document.getElementById("auditMeta");
+  if (!section || !tbody) return;
+
+  if (!entities || entities.length === 0) {
+    section.hidden = true;
+    tbody.innerHTML = "";
+    return;
+  }
+
+  section.hidden = false;
+  if (metaEl) {
+    const regexCount = entities.filter((e) => e.source === "regex").length;
+    const mlCount = entities.length - regexCount;
+    metaEl.textContent =
+      state.lang === "ar"
+        ? `Regex: ${regexCount} • ML: ${mlCount}`
+        : `Regex: ${regexCount} • ML: ${mlCount}`;
+  }
+
+  tbody.innerHTML = "";
+  entities.forEach((ent, idx) => {
+    const tr = document.createElement("tr");
+
+    const numTd = document.createElement("td");
+    numTd.textContent = String(idx + 1);
+
+    const catTd = document.createElement("td");
+    const catStrong = document.createElement("strong");
+    catStrong.textContent = ent.label;
+    catTd.appendChild(catStrong);
+
+    const origTd = document.createElement("td");
+    const origCode = document.createElement("code");
+    origCode.textContent = ent.text;
+    origTd.appendChild(origCode);
+
+    const replTd = document.createElement("td");
+    const replCode = document.createElement("code");
+    replCode.textContent = ent.replacement;
+    replTd.appendChild(replCode);
+
+    const srcTd = document.createElement("td");
+    const srcBadge = document.createElement("span");
+    srcBadge.className = `source-badge ${ent.source}`;
+    srcBadge.textContent = ent.source;
+    srcTd.appendChild(srcBadge);
+
+    const confTd = document.createElement("td");
+    const pct = Math.round((ent.confidence || 0) * 100);
+    const confWrap = document.createElement("span");
+    confWrap.className = "conf-wrap";
+    const bar = document.createElement("span");
+    bar.className = "conf-bar";
+    const fill = document.createElement("span");
+    fill.className = "conf-fill";
+    fill.style.width = `${pct}%`;
+    bar.appendChild(fill);
+    const pctSpan = document.createElement("span");
+    pctSpan.textContent = `${pct}%`;
+    confWrap.append(bar, pctSpan);
+    confTd.appendChild(confWrap);
+
+    const actionTd = document.createElement("td");
+    const allowBtn = document.createElement("button");
+    allowBtn.type = "button";
+    allowBtn.className = "btn btn-sm";
+    allowBtn.textContent = t("btn_allow");
+    allowBtn.addEventListener("click", () => {
+      addAllowlistTerm(ent.text);
+      runRedaction();
+    });
+    actionTd.appendChild(allowBtn);
+
+    tr.append(numTd, catTd, origTd, replTd, srcTd, confTd, actionTd);
+    tbody.appendChild(tr);
+  });
+}
+
+function triggerDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function getRedactedFilename(extOverride) {
+  if (!state.loadedFileName) {
+    return extOverride === "json" ? "datashield_report.json" : "datashield_redacted.txt";
+  }
+  const dotIdx = state.loadedFileName.lastIndexOf(".");
+  const base = dotIdx > 0 ? state.loadedFileName.slice(0, dotIdx) : state.loadedFileName;
+  const origExt = dotIdx > 0 ? state.loadedFileName.slice(dotIdx + 1).toLowerCase() : "txt";
+  if (extOverride === "json") return `${base}_report.json`;
+  return `${base}_redacted.${origExt === "csv" ? "csv" : "txt"}`;
+}
+
+function handleFileLoad(file, inputEl) {
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    alert(t("file_too_large"));
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const content = typeof reader.result === "string" ? reader.result : "";
+    inputEl.value = content;
+    state.loadedFileName = file.name;
+    const badge = document.getElementById("loadedFileName");
+    if (badge) {
+      badge.textContent = file.name;
+      badge.hidden = false;
+    }
+    runRedaction();
+  };
+  reader.onerror = () => {
+    alert(t("file_read_error"));
+  };
+  reader.readAsText(file);
+}
+
 function initToolPage() {
   const inputEl = document.getElementById("inputText");
   if (!inputEl) return;
@@ -327,25 +569,100 @@ function initToolPage() {
   const clearBtn = document.getElementById("clearBtn");
   const redactBtn = document.getElementById("redactBtn");
   const copyBtn = document.getElementById("copyBtn");
+  const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+  const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+  const uploadBtn = document.getElementById("uploadBtn");
+  const fileInput = document.getElementById("fileInput");
+  const dropZone = document.getElementById("dropZone");
+  const thresholdSlider = document.getElementById("thresholdSlider");
+  const thresholdValue = document.getElementById("thresholdValue");
+  const allowlistInput = document.getElementById("allowlistInput");
+  const addAllowlistBtn = document.getElementById("addAllowlistBtn");
   const styleButtons = document.querySelectorAll("[data-style]");
+
+  renderAllowlistChips();
+  if (thresholdSlider && thresholdValue) {
+    thresholdSlider.value = String(state.mlThreshold);
+    thresholdValue.textContent = `${Math.round(state.mlThreshold * 100)}%`;
+    thresholdSlider.addEventListener("input", () => {
+      state.mlThreshold = parseFloat(thresholdSlider.value);
+      thresholdValue.textContent = `${Math.round(state.mlThreshold * 100)}%`;
+      localStorage.setItem("datashield_threshold", String(state.mlThreshold));
+    });
+    thresholdSlider.addEventListener("change", () => {
+      if (inputEl.value.trim()) runRedaction();
+    });
+  }
+
+  const submitAllowlist = () => {
+    if (!allowlistInput) return;
+    const raw = allowlistInput.value;
+    if (!raw.trim()) return;
+    raw.split(",").forEach((part) => addAllowlistTerm(part));
+    allowlistInput.value = "";
+    if (inputEl.value.trim()) runRedaction();
+  };
+
+  addAllowlistBtn?.addEventListener("click", submitAllowlist);
+  allowlistInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitAllowlist();
+    }
+  });
+
+  uploadBtn?.addEventListener("click", () => fileInput?.click());
+  fileInput?.addEventListener("change", () => {
+    if (fileInput.files && fileInput.files[0]) {
+      handleFileLoad(fileInput.files[0], inputEl);
+      fileInput.value = "";
+    }
+  });
+
+  if (dropZone) {
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("drag-over");
+    });
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFileLoad(file, inputEl);
+    });
+  }
 
   sampleBtn?.addEventListener("click", () => {
     inputEl.value = state.lang === "ar" ? SAMPLE_TEXT_AR : SAMPLE_TEXT_EN;
     state.disabledTypes.clear();
+    state.loadedFileName = null;
     state.lastRedactedText = "";
+    state.lastResponse = null;
     state.lastTotal = 0;
+    const badge = document.getElementById("loadedFileName");
     const outputEl = document.getElementById("outputBox");
     const totalEl = document.getElementById("totalFound");
     const pillsEl = document.getElementById("typePills");
+    const auditSection = document.getElementById("auditSection");
+    if (badge) badge.hidden = true;
     if (outputEl) outputEl.textContent = t("output_placeholder");
     if (totalEl) totalEl.textContent = formatTotal(0);
     if (pillsEl) pillsEl.innerHTML = "";
+    if (auditSection) auditSection.hidden = true;
     if (copyBtn) copyBtn.disabled = true;
+    if (downloadTxtBtn) downloadTxtBtn.disabled = true;
+    if (downloadJsonBtn) downloadJsonBtn.disabled = true;
   });
 
   clearBtn?.addEventListener("click", () => {
     inputEl.value = "";
     state.disabledTypes.clear();
+    state.loadedFileName = null;
+    const badge = document.getElementById("loadedFileName");
+    if (badge) badge.hidden = true;
     runRedaction();
   });
 
@@ -381,6 +698,31 @@ function initToolPage() {
         copyBtn.textContent = t("btn_copy");
       }, 1400);
     }
+  });
+
+  downloadTxtBtn?.addEventListener("click", () => {
+    if (!state.lastRedactedText) return;
+    triggerDownload(
+      getRedactedFilename("txt"),
+      state.lastRedactedText,
+      "text/plain;charset=utf-8"
+    );
+  });
+
+  downloadJsonBtn?.addEventListener("click", () => {
+    if (!state.lastResponse) return;
+    const report = {
+      generated_at: new Date().toISOString(),
+      style: state.style,
+      ml_threshold: state.mlThreshold,
+      allowlist: state.allowlist,
+      ...state.lastResponse,
+    };
+    triggerDownload(
+      getRedactedFilename("json"),
+      JSON.stringify(report, null, 2),
+      "application/json;charset=utf-8"
+    );
   });
 }
 

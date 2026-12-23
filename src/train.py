@@ -62,7 +62,7 @@ def prepare_token_dataset(
 def train_model(
     train_path: str,
     out_dir: str = "models",
-    max_train_rows: int = 15000,
+    max_train_rows: int = 50000,
 ) -> Path:
     """Train LogisticRegression + DictVectorizer + Char TF-IDF and save bundle."""
     print(f"Loading training data from {train_path}...")
@@ -79,7 +79,7 @@ def train_model(
     tfidf_vec = TfidfVectorizer(
         analyzer="char_wb",
         ngram_range=(2, 4),
-        max_features=15000,
+        max_features=30000,
         lowercase=True,
     )
 
@@ -89,8 +89,8 @@ def train_model(
 
     print("Training LogisticRegression classifier...")
     clf = LogisticRegression(
-        max_iter=200,
-        C=2.0,
+        max_iter=400,
+        C=3.0,
         tol=1e-3,
         solver="lbfgs",
     )
@@ -122,7 +122,7 @@ def main() -> None:
         default=r"c:\Users\ziyad\Downloads\data\train-00000-of-00001.parquet",
     )
     parser.add_argument("--out-dir", default="models")
-    parser.add_argument("--max-train-rows", type=int, default=15000)
+    parser.add_argument("--max-train-rows", type=int, default=50000)
     args = parser.parse_args()
     train_model(args.train_path, args.out_dir, max_train_rows=args.max_train_rows)
 

@@ -87,3 +87,42 @@ def test_regex_detects_arabic_indic_numerals() -> None:
     res = redactor.redact(text, style="labels", disabled_types=[])
     assert res.total == 2
     assert res.redacted_text == "الرقم القومي [NATIONAL ID] ورقم الهاتف [PHONE]"
+
+
+def test_partial_masking_style_preserves_context() -> None:
+    redactor = _make_regex_only_redactor()
+    text = "Email jason.miller@company.io, phone 01012345678, IP 192.168.14.22."
+    res = redactor.redact(text, style="partial")
+    assert res.total == 3
+    assert "j***@company.io" in res.redacted_text
+    assert "*******5678" in res.redacted_text
+    assert "192.168.*.*" in res.redacted_text
+
+
+def test_allowlist_skips_matching_terms_case_insensitively() -> None:
+    redactor = _make_regex_only_redactor()
+    text = "Support: help@DataShield.io or personal@gmail.com"
+    res = redactor.redact(text, style="labels", allowlist=["datashield.io"])
+    assert res.total == 1
+    assert "help@DataShield.io" in res.redacted_text
+    assert "[EMAIL]" in res.redacted_text
+
+
+def test_ml_threshold_override_filters_low_confidence_predictions() -> None:
+    mock_dict_vec = MagicMock()
+    mock_tfidf = MagicMock()
+    mock_clf = MagicMock()
+
+    mock_dict_vec.transform.return_value = [[0]]
+    mock_tfidf.transform.return_value = [[0]]
+    mock_clf.classes_ = ["O", "PERSON"]
+    mock_clf.predict_proba.return_value = [[0.30, 0.70]]  # 0.70 confidence
+
+    bundle = {
+        "dict_vectorizer": mock_dict_vec,
+        "char_tfidf": mock_tfidf,
+        "classifier": mock_clf,
+    }
+    redactor = HybridRedactor(model_bundle=bundle, ml_threshold=0.55)
+    assert redactor.redact("Jason", ml_threshold=0.55).total == 1
+    assert redactor.redact("Jason", ml_threshold=0.80).total == 0

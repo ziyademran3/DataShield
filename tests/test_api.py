@@ -52,3 +52,18 @@ def test_redact_empty_text_returns_zero_entities() -> None:
     assert data["total"] == 0
     assert data["entities"] == []
     assert data["redacted_text"] == ""
+
+
+def test_redact_partial_style_and_allowlist() -> None:
+    payload = {
+        "text": "Contact support@company.io or ali@gmail.com, phone 01012345678.",
+        "style": "partial",
+        "allowlist": ["company.io"],
+        "ml_threshold": 0.6,
+    }
+    resp = client.post("/api/redact", json=payload)
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "support@company.io" in data["redacted_text"]
+    assert "a***@gmail.com" in data["redacted_text"]
+    assert "*******5678" in data["redacted_text"]
