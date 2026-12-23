@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DataShield — Redact • Protect • Stay Private</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -27,48 +27,48 @@
         <span class="brand-name">Data<span>Shield</span></span>
       </a>
       <nav class="nav-links">
-        <a href="index.html" class="active">Home</a>
-        <a href="tool.html">Tool</a>
-        <a href="how-it-works.html">How it works</a>
-        <a href="model.html">Model</a>
+        <a href="index.html" class="active" data-i18n="nav_home">Home</a>
+        <a href="tool.html" data-i18n="nav_tool">Tool</a>
+        <a href="model.html" data-i18n="nav_model">Model</a>
+        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language">عربي</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <span class="eyebrow">Redact • Protect • Stay Private</span>
-      <h1>Detect and redact personal data from text in seconds.</h1>
-      <p>
+      <span class="eyebrow" data-i18n="home_eyebrow">Redact • Protect • Stay Private</span>
+      <h1 data-i18n="home_title">Detect and redact personal data from text in seconds.</h1>
+      <p data-i18n="home_desc">
         DataShield combines deterministic pattern matching with a trained machine learning
         token classifier to mask emails, national IDs, phone numbers, names, addresses,
         and credentials before text leaves your workflow.
       </p>
       <div class="actions">
-        <a href="tool.html" class="btn btn-primary">Open Redaction Tool</a>
-        <a href="model.html" class="btn">View Model Metrics</a>
+        <a href="tool.html" class="btn btn-primary" data-i18n="home_cta_tool">Open Redaction Tool</a>
+        <a href="model.html" class="btn" data-i18n="home_cta_model">View Model Metrics</a>
       </div>
     </section>
 
     <section class="grid-3">
       <article class="card">
-        <h3>Hybrid Detection</h3>
-        <p class="muted">
+        <h3 data-i18n="home_c1_title">Hybrid Detection</h3>
+        <p class="muted" data-i18n="home_c1_desc">
           Exact Regex rules catch structured identifiers (emails, Egyptian National IDs,
           cards, IPs), while Logistic Regression + Char TF-IDF handles contextual PII like
           names, organizations, and addresses.
         </p>
       </article>
       <article class="card">
-        <h3>Flexible Redaction</h3>
-        <p class="muted">
+        <h3 data-i18n="home_c2_title">Flexible Redaction</h3>
+        <p class="muted" data-i18n="home_c2_desc">
           Switch between readable entity tags like <code>[EMAIL]</code> or solid black
           redaction bars, and toggle individual PII categories on or off live.
         </p>
       </article>
       <article class="card">
-        <h3>Verified Evaluation</h3>
-        <p class="muted">
+        <h3 data-i18n="home_c3_title">Verified Evaluation</h3>
+        <p class="muted" data-i18n="home_c3_desc">
           Trained and benchmarked on a 100k-document PII corpus with transparent
           Precision, Recall, and F1 scores reported directly from test evaluation.
         </p>
@@ -76,6 +76,7 @@
     </section>
   </main>
 
-  <footer>DataShield — Personal Data Redaction Tool</footer>
+  <footer data-i18n="footer_text">DataShield — Personal Data Redaction Tool</footer>
+  <script src="app.js"></script>
 </body>
 </html>

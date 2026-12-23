@@ -2,7 +2,7 @@
 
 **Redact • Protect • Stay Private**
 
-A hybrid Personal Data Redaction system combining deterministic **Regex rules** with a **Logistic Regression + Character TF-IDF** token classifier, served via **FastAPI** and a 4-page web interface.
+A hybrid Personal Data Redaction system combining deterministic **Regex rules** with a **Logistic Regression + Character TF-IDF** token classifier, served via **FastAPI** and a 3-page web interface.
 
 ## Project Structure
 
@@ -18,7 +18,7 @@ personal-data-redaction-tool/
 │   ├── redactor.py     # Hybrid Regex + ML redaction engine
 │   ├── schemas.py      # API request/response schemas
 │   └── main.py         # FastAPI server & static file mount
-├── static/             # Frontend web pages (Home, Tool, How it works, Model)
+├── static/             # Frontend web pages (Home, Tool, Model)
 ├── tests/              # Automated pytest suite
 ├── .gitattributes
 ├── .gitignore

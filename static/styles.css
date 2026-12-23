@@ -462,3 +462,39 @@ footer {
   padding: 1.5rem;
   border-top: 1px solid var(--border);
 }
+
+.lang-btn {
+  background: #23262e;
+  color: #ffffff;
+  border: 1px solid #3a3f4b;
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-inline-start: 0.35rem;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.lang-btn:hover {
+  background: #2f333d;
+  border-color: var(--accent);
+}
+
+[dir="rtl"] body {
+  font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .brand-name,
+[dir="rtl"] .metric-val {
+  font-family: "Cairo", "Space Grotesk", system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+[dir="rtl"] table.metrics-table th,
+[dir="rtl"] table.metrics-table td {
+  text-align: right;
+}

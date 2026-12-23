@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Model — DataShield</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -27,19 +27,19 @@
         <span class="brand-name">Data<span>Shield</span></span>
       </a>
       <nav class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="tool.html">Tool</a>
-        <a href="how-it-works.html">How it works</a>
-        <a href="model.html" class="active">Model</a>
+        <a href="index.html" data-i18n="nav_home">Home</a>
+        <a href="tool.html" data-i18n="nav_tool">Tool</a>
+        <a href="model.html" class="active" data-i18n="nav_model">Model</a>
+        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language">عربي</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <div class="page-head">
-      <span id="modelStatusBadge" class="status-badge">Loading...</span>
-      <h1>The detection model</h1>
-      <p id="modelMetaText" class="muted">
+      <span id="modelStatusBadge" class="status-badge" data-i18n="model_loading">Loading...</span>
+      <h1 data-i18n="model_title">The detection model</h1>
+      <p id="modelMetaText" class="muted" data-i18n="model_meta_default">
         Token-level Logistic Regression + Character N-Gram TF-IDF trained on annotated PII documents.
       </p>
     </div>
@@ -47,57 +47,57 @@
     <section class="steps-list">
       <div class="step-card">
         <div class="step-num">1</div>
-        <strong>Data</strong>
-        <p class="muted">100k train &amp; 100k test PII documents across US and international locales.</p>
+        <strong data-i18n="step1_title">Data</strong>
+        <p class="muted" data-i18n="step1_desc">100k train &amp; 100k test PII documents across US and international locales.</p>
       </div>
       <div class="step-card">
         <div class="step-num">2</div>
-        <strong>Prepare</strong>
-        <p class="muted">Offset-preserving tokenization, span alignment, context windows &amp; char TF-IDF.</p>
+        <strong data-i18n="step2_title">Prepare</strong>
+        <p class="muted" data-i18n="step2_desc">Offset-preserving tokenization, span alignment, context windows &amp; char TF-IDF.</p>
       </div>
       <div class="step-card">
         <div class="step-num">3</div>
-        <strong>Train</strong>
-        <p class="muted">Multiclass Logistic Regression classifier serialized via joblib.</p>
+        <strong data-i18n="step3_title">Train</strong>
+        <p class="muted" data-i18n="step3_desc">Multiclass Logistic Regression classifier serialized via joblib.</p>
       </div>
       <div class="step-card">
         <div class="step-num">4</div>
-        <strong>Evaluate</strong>
-        <p class="muted">Held-out test Precision, Recall, and F1 computed across PII classes.</p>
+        <strong data-i18n="step4_title">Evaluate</strong>
+        <p class="muted" data-i18n="step4_desc">Held-out test Precision, Recall, and F1 computed across PII classes.</p>
       </div>
       <div class="step-card">
         <div class="step-num">5</div>
-        <strong>Connect</strong>
-        <p class="muted">Served live via FastAPI and fused with deterministic Regex rules.</p>
+        <strong data-i18n="step5_title">Connect</strong>
+        <p class="muted" data-i18n="step5_desc">Served live via FastAPI and fused with deterministic Regex rules.</p>
       </div>
     </section>
 
     <section class="card">
-      <h2>Evaluation Results</h2>
+      <h2 data-i18n="eval_results">Evaluation Results</h2>
       <div class="metrics-grid">
         <div class="metric-box">
-          <div class="metric-label">Precision</div>
+          <div class="metric-label" data-i18n="metric_precision">Precision</div>
           <div class="metric-val" id="metricPrecision">—</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">Recall</div>
+          <div class="metric-label" data-i18n="metric_recall">Recall</div>
           <div class="metric-val" id="metricRecall">—</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">F1 Score</div>
+          <div class="metric-label" data-i18n="metric_f1">F1 Score</div>
           <div class="metric-val" id="metricF1">—</div>
         </div>
       </div>
 
-      <h3>Per-Label Breakdown</h3>
+      <h3 data-i18n="per_label_title">Per-Label Breakdown</h3>
       <table class="metrics-table">
         <thead>
           <tr>
-            <th>Label</th>
-            <th>Precision</th>
-            <th>Recall</th>
-            <th>F1</th>
-            <th>Support</th>
+            <th data-i18n="th_label">Label</th>
+            <th data-i18n="th_precision">Precision</th>
+            <th data-i18n="th_recall">Recall</th>
+            <th data-i18n="th_f1">F1</th>
+            <th data-i18n="th_support">Support</th>
           </tr>
         </thead>
         <tbody id="perLabelBody"></tbody>
@@ -105,7 +105,7 @@
     </section>
   </main>
 
-  <footer>DataShield — Personal Data Redaction Tool</footer>
+  <footer data-i18n="footer_text">DataShield — Personal Data Redaction Tool</footer>
   <script src="app.js"></script>
 </body>
 </html>

@@ -79,3 +79,11 @@ def test_ml_predictions_merge_and_yield_to_regex_on_overlap() -> None:
 
     assert res.redacted_text == "[PERSON] called [EMAIL]"
     assert res.total == 2
+
+
+def test_regex_detects_arabic_indic_numerals() -> None:
+    redactor = _make_regex_only_redactor()
+    text = "الرقم القومي ٢٩٩٠٥١٢١٢٣٤٥٦٧ ورقم الهاتف ٠١٠١٢٣٤٥٦٧٨"
+    res = redactor.redact(text, style="labels", disabled_types=[])
+    assert res.total == 2
+    assert res.redacted_text == "الرقم القومي [NATIONAL ID] ورقم الهاتف [PHONE]"

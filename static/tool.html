@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tool — DataShield</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -27,56 +27,56 @@
         <span class="brand-name">Data<span>Shield</span></span>
       </a>
       <nav class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="tool.html" class="active">Tool</a>
-        <a href="how-it-works.html">How it works</a>
-        <a href="model.html">Model</a>
+        <a href="index.html" data-i18n="nav_home">Home</a>
+        <a href="tool.html" class="active" data-i18n="nav_tool">Tool</a>
+        <a href="model.html" data-i18n="nav_model">Model</a>
+        <button type="button" class="lang-btn" id="langToggle" aria-label="Switch language">عربي</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <div class="page-head">
-      <span class="eyebrow">Interactive Workspace</span>
-      <h1>Personal Data Redaction Tool</h1>
-      <p class="muted">Paste any text below, choose a masking style, and filter detected PII categories.</p>
+      <span class="eyebrow" data-i18n="tool_eyebrow">Interactive Workspace</span>
+      <h1 data-i18n="tool_title">Personal Data Redaction Tool</h1>
+      <p class="muted" data-i18n="tool_desc">Paste any text below, choose a masking style, and filter detected PII categories.</p>
     </div>
 
     <div class="controls-bar">
       <div class="segmented" role="group" aria-label="Redaction style">
-        <button type="button" class="active" data-style="labels">Labels [EMAIL]</button>
-        <button type="button" data-style="bars">Black bars ████</button>
+        <button type="button" class="active" data-style="labels" data-i18n="style_labels">Labels [EMAIL]</button>
+        <button type="button" data-style="bars" data-i18n="style_bars">Black bars ████</button>
       </div>
       <div class="toolbar">
-        <button type="button" class="btn btn-sm" id="sampleBtn">Load sample</button>
-        <button type="button" class="btn btn-sm" id="clearBtn">Clear</button>
-        <button type="button" class="btn btn-sm btn-primary" id="redactBtn">Redact now</button>
+        <button type="button" class="btn btn-sm" id="sampleBtn" data-i18n="btn_sample">Load sample</button>
+        <button type="button" class="btn btn-sm" id="clearBtn" data-i18n="btn_clear">Clear</button>
+        <button type="button" class="btn btn-sm btn-primary" id="redactBtn" data-i18n="btn_redact">Redact now</button>
       </div>
     </div>
 
     <section class="tool-grid">
       <div class="card">
         <div class="panel-head">
-          <h2>Input Text</h2>
+          <h2 data-i18n="panel_input">Input Text</h2>
         </div>
-        <textarea id="inputText" class="input-box" placeholder="Paste text containing emails, phone numbers, national IDs, names, or addresses..."></textarea>
+        <textarea id="inputText" class="input-box" data-i18n-placeholder="input_placeholder" placeholder="Paste text containing emails, phone numbers, national IDs, names, or addresses..."></textarea>
       </div>
 
       <div class="card">
         <div class="panel-head">
-          <h2>Redacted Output</h2>
+          <h2 data-i18n="panel_output">Redacted Output</h2>
           <div class="toolbar">
             <span class="muted" id="totalFound">0 items</span>
-            <button type="button" class="btn btn-sm" id="copyBtn">Copy output</button>
+            <button type="button" class="btn btn-sm" id="copyBtn" data-i18n="btn_copy" disabled>Copy output</button>
           </div>
         </div>
-        <div id="outputBox" class="output-box">Redacted output will appear here...</div>
+        <div id="outputBox" class="output-box" data-i18n="output_placeholder">Redacted output will appear here...</div>
         <div id="typePills" class="pills"></div>
       </div>
     </section>
   </main>
 
-  <footer>DataShield — Personal Data Redaction Tool</footer>
+  <footer data-i18n="footer_text">DataShield — Personal Data Redaction Tool</footer>
   <script src="app.js"></script>
 </body>
 </html>

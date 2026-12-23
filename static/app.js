@@ -1,42 +1,248 @@
-const SAMPLE_TEXT = `Hi, I am Jason Miller (employee_id: EMP-84920).
+const SAMPLE_TEXT_EN = `Hi, I am Jason Miller (employee_id: EMP-84920).
 You can reach me at jason.miller@company.io or +20 101 234 5678.
 My National ID is 29905121234567 and my backup IP is 192.168.14.22.
 Please send the invoice to 87 Avenida De La Estrella, Madrid.`;
 
+const SAMPLE_TEXT_AR = `مرحباً، يمكنكم التواصل معي عبر البريد jason.miller@company.io أو الهاتف ٠١٠١٢٣٤٥٦٧٨.
+الرقم القومي الخاص بي هو ٢٩٩٠٥١٢١٢٣٤٥٦٧ وعنوان الـ IP الاحتياطي هو 192.168.14.22.`;
+
+const I18N = {
+  en: {
+    lang_btn: "عربي",
+    nav_home: "Home",
+    nav_tool: "Tool",
+    nav_model: "Model",
+    footer_text: "DataShield — Personal Data Redaction Tool",
+    home_eyebrow: "Redact • Protect • Stay Private",
+    home_title: "Detect and redact personal data from text in seconds.",
+    home_desc:
+      "DataShield combines deterministic pattern matching with a trained machine learning token classifier to mask emails, national IDs, phone numbers, names, addresses, and credentials before text leaves your workflow.",
+    home_cta_tool: "Open Redaction Tool",
+    home_cta_model: "View Model Metrics",
+    home_c1_title: "Hybrid Detection",
+    home_c1_desc:
+      "Exact Regex rules catch structured identifiers (emails, Egyptian National IDs, cards, IPs), while Logistic Regression + Char TF-IDF handles contextual PII like names, organizations, and addresses.",
+    home_c2_title: "Flexible Redaction",
+    home_c2_desc:
+      "Switch between readable entity tags like [EMAIL] or solid black redaction bars, and toggle individual PII categories on or off live.",
+    home_c3_title: "Verified Evaluation",
+    home_c3_desc:
+      "Trained and benchmarked on a 100k-document PII corpus with transparent Precision, Recall, and F1 scores reported directly from test evaluation.",
+    tool_eyebrow: "Interactive Workspace",
+    tool_title: "Personal Data Redaction Tool",
+    tool_desc: "Paste any text below, choose a masking style, and filter detected PII categories.",
+    style_labels: "Labels [EMAIL]",
+    style_bars: "Black bars ████",
+    btn_sample: "Load sample",
+    btn_clear: "Clear",
+    btn_redact: "Redact now",
+    btn_redacting: "Redacting...",
+    panel_input: "Input Text",
+    panel_output: "Redacted Output",
+    input_placeholder: "Paste text containing emails, phone numbers, national IDs, names, or addresses...",
+    output_placeholder: "Redacted output will appear here...",
+    btn_copy: "Copy output",
+    btn_copied: "Copied!",
+    btn_copy_failed: "Copy failed",
+    api_error: "Could not connect to DataShield API. Make sure the backend is running.",
+    item_one: "item",
+    item_many: "items",
+    model_loading: "Loading...",
+    model_trained: "Trained & Active",
+    model_untrained: "Untrained (Regex fallback)",
+    model_unavailable: "API Unavailable",
+    model_title: "The detection model",
+    model_meta_default:
+      "Token-level Logistic Regression + Character N-Gram TF-IDF trained on annotated PII documents.",
+    step1_title: "Data",
+    step1_desc: "100k train & 100k test PII documents across US and international locales.",
+    step2_title: "Prepare",
+    step2_desc: "Offset-preserving tokenization, span alignment, context windows & char TF-IDF.",
+    step3_title: "Train",
+    step3_desc: "Multiclass Logistic Regression classifier serialized via joblib.",
+    step4_title: "Evaluate",
+    step4_desc: "Held-out test Precision, Recall, and F1 computed across PII classes.",
+    step5_title: "Connect",
+    step5_desc: "Served live via FastAPI and fused with deterministic Regex rules.",
+    eval_results: "Evaluation Results",
+    metric_precision: "Precision",
+    metric_recall: "Recall",
+    metric_f1: "F1 Score",
+    per_label_title: "Per-Label Breakdown",
+    th_label: "Label",
+    th_precision: "Precision",
+    th_recall: "Recall",
+    th_f1: "F1",
+    th_support: "Support",
+  },
+  ar: {
+    lang_btn: "EN",
+    nav_home: "الرئيسية",
+    nav_tool: "الأداة",
+    nav_model: "النموذج",
+    footer_text: "DataShield — أداة إخفاء البيانات الشخصية",
+    home_eyebrow: "إخفاء • حماية • خصوصية",
+    home_title: "اكتشف وأخفِ البيانات الشخصية من النصوص في ثوانٍ.",
+    home_desc:
+      "يجمع DataShield بين قواعد المطابقة الدقيقة (Regex) ونموذج تعلم آلي لتصنيف الرموز وإخفاء البريد الإلكتروني، الرقم القومي، أرقام الهواتف، الأسماء، العناوين، وبيانات الدخول قبل مشاركة النص.",
+    home_cta_tool: "افتح أداة الإخفاء",
+    home_cta_model: "عرض نتائج النموذج",
+    home_c1_title: "كشف هجين ذكي",
+    home_c1_desc:
+      "قواعد Regex تلتقط المعرّفات المحددة (البريد، الرقم القومي المصري، البطاقات، والـ IP)، بينما يعالج Logistic Regression + Char TF-IDF الأسماء والجهات والعناوين.",
+    home_c2_title: "إخفاء مرن",
+    home_c2_desc:
+      "بدّل بين عرض وسوم واضحة مثل [EMAIL] أو أشرطة سوداء، وتحكم في تفعيل أو إيقاف كل فئة بشكل فوري.",
+    home_c3_title: "تقييم موثق",
+    home_c3_desc:
+      "مدرّب ومقيّم على مجموعة بيانات ضخمة مع عرض شفاف لمقاييس Precision وRecall وF1 مباشرة من الاختبار.",
+    tool_eyebrow: "مساحة العمل التفاعلية",
+    tool_title: "أداة إخفاء البيانات الشخصية",
+    tool_desc: "الصق أي نص بالأسفل، واختر شكل الإخفاء، وتحكم في الفئات المكتشفة.",
+    style_labels: "وسوم [EMAIL]",
+    style_bars: "أشرطة سوداء ████",
+    btn_sample: "تحميل مثال",
+    btn_clear: "مسح",
+    btn_redact: "إخفاء الآن",
+    btn_redacting: "جاري الإخفاء...",
+    panel_input: "النص الأصلي",
+    panel_output: "النص بعد الإخفاء",
+    input_placeholder: "الصق نصاً يحتوي على بريد إلكتروني، رقم هاتف، رقم قومي، أسماء أو عناوين...",
+    output_placeholder: "سيظهر النص بعد الإخفاء هنا...",
+    btn_copy: "نسخ النتيجة",
+    btn_copied: "تم النسخ!",
+    btn_copy_failed: "فشل النسخ",
+    api_error: "تعذّر الاتصال بخادم DataShield. تأكد من تشغيل الباك إند.",
+    item_one: "عنصر",
+    item_many: "عناصر",
+    model_loading: "جاري التحميل...",
+    model_trained: "مدرّب ويعمل",
+    model_untrained: "غير مدرّب (Regex فقط)",
+    model_unavailable: "الـ API غير متاح",
+    model_title: "نموذج الكشف",
+    model_meta_default:
+      "نموذج Logistic Regression على مستوى الرموز مع Character N-Gram TF-IDF مدرّب على مستندات PII.",
+    step1_title: "البيانات",
+    step1_desc: "١٠٠ ألف مستند للتدريب و١٠٠ ألف للاختبار عبر بيانات أمريكية ودولية.",
+    step2_title: "التجهيز",
+    step2_desc: "تقطيع يحافظ على المواضع، مواءمة النطاقات، نوافذ السياق وChar TF-IDF.",
+    step3_title: "التدريب",
+    step3_desc: "مصنّف Logistic Regression متعدد الفئات محفوظ بصيغة joblib.",
+    step4_title: "التقييم",
+    step4_desc: "حساب Precision وRecall وF1 على بيانات الاختبار لكل فئة.",
+    step5_title: "الربط",
+    step5_desc: "يعمل مباشرة عبر FastAPI مدمجاً مع قواعد Regex الدقيقة.",
+    eval_results: "نتائج التقييم",
+    metric_precision: "الدقة (Precision)",
+    metric_recall: "الاستدعاء (Recall)",
+    metric_f1: "مقياس F1",
+    per_label_title: "التفاصيل لكل فئة",
+    th_label: "الفئة",
+    th_precision: "الدقة",
+    th_recall: "الاستدعاء",
+    th_f1: "F1",
+    th_support: "العدد",
+  },
+};
+
 const state = {
+  lang: localStorage.getItem("datashield_lang") === "en" ? "en" : "ar",
   style: "labels",
   disabledTypes: new Set(),
   lastRedactedText: "",
+  lastTotal: 0,
+  modelData: null,
+  abortController: null,
 };
+
+function t(key) {
+  return I18N[state.lang]?.[key] ?? I18N.en[key] ?? key;
+}
+
+function formatTotal(count) {
+  return `${count} ${count === 1 ? t("item_one") : t("item_many")}`;
+}
+
+function applyLanguage(lang) {
+  state.lang = lang === "ar" ? "ar" : "en";
+  localStorage.setItem("datashield_lang", state.lang);
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+
+  const langBtn = document.getElementById("langToggle");
+  if (langBtn) langBtn.textContent = t("lang_btn");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (key) el.setAttribute("placeholder", t(key));
+  });
+
+  const totalEl = document.getElementById("totalFound");
+  if (totalEl) totalEl.textContent = formatTotal(state.lastTotal);
+
+  if (state.modelData) {
+    renderModelInfo(state.modelData);
+  }
+}
 
 async function runRedaction() {
   const inputEl = document.getElementById("inputText");
   const outputEl = document.getElementById("outputBox");
   const totalEl = document.getElementById("totalFound");
   const pillsEl = document.getElementById("typePills");
+  const redactBtn = document.getElementById("redactBtn");
+  const copyBtn = document.getElementById("copyBtn");
   if (!inputEl || !outputEl) return;
 
   const text = inputEl.value;
   if (!text.trim()) {
-    outputEl.textContent = "Redacted output will appear here...";
+    if (state.abortController) {
+      state.abortController.abort();
+      state.abortController = null;
+    }
+    outputEl.textContent = t("output_placeholder");
     state.lastRedactedText = "";
-    if (totalEl) totalEl.textContent = "0 items";
+    state.lastTotal = 0;
+    if (copyBtn) copyBtn.disabled = true;
+    if (totalEl) totalEl.textContent = formatTotal(0);
     if (pillsEl) pillsEl.innerHTML = "";
     return;
+  }
+
+  if (state.abortController) {
+    state.abortController.abort();
+  }
+  const controller = new AbortController();
+  state.abortController = controller;
+
+  if (redactBtn) {
+    redactBtn.disabled = true;
+    redactBtn.textContent = t("btn_redacting");
   }
 
   try {
     const resp = await fetch("/api/redact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         text,
         style: state.style,
         disabled_types: Array.from(state.disabledTypes),
       }),
     });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
     const data = await resp.json();
     state.lastRedactedText = data.redacted_text || "";
+    state.lastTotal = data.total || 0;
+    if (copyBtn) copyBtn.disabled = !state.lastRedactedText;
 
     outputEl.innerHTML = "";
     for (const part of data.parts || []) {
@@ -52,14 +258,23 @@ async function runRedaction() {
     }
 
     if (totalEl) {
-      totalEl.textContent = `${data.total} ${data.total === 1 ? "item" : "items"}`;
+      totalEl.textContent = formatTotal(state.lastTotal);
     }
 
     if (pillsEl) {
       renderPills(pillsEl, data.types || []);
     }
   } catch (err) {
-    outputEl.textContent = "Could not connect to DataShield API. Make sure the backend is running.";
+    if (err?.name === "AbortError") return;
+    outputEl.textContent = t("api_error");
+  } finally {
+    if (state.abortController === controller) {
+      state.abortController = null;
+      if (redactBtn) {
+        redactBtn.disabled = false;
+        redactBtn.textContent = t("btn_redact");
+      }
+    }
   }
 }
 
@@ -84,7 +299,14 @@ function renderPills(container, activeTypes) {
     btn.type = "button";
     const isDisabled = state.disabledTypes.has(item.type);
     btn.className = `pill${isDisabled ? " disabled" : ""}`;
-    btn.innerHTML = `<span>${item.label}</span><span class="pill-count">${item.count}</span>`;
+
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = item.label;
+    const countSpan = document.createElement("span");
+    countSpan.className = "pill-count";
+    countSpan.textContent = String(item.count);
+
+    btn.append(labelSpan, countSpan);
     btn.addEventListener("click", () => {
       if (state.disabledTypes.has(item.type)) {
         state.disabledTypes.delete(item.type);
@@ -108,9 +330,17 @@ function initToolPage() {
   const styleButtons = document.querySelectorAll("[data-style]");
 
   sampleBtn?.addEventListener("click", () => {
-    inputEl.value = SAMPLE_TEXT;
+    inputEl.value = state.lang === "ar" ? SAMPLE_TEXT_AR : SAMPLE_TEXT_EN;
     state.disabledTypes.clear();
-    runRedaction();
+    state.lastRedactedText = "";
+    state.lastTotal = 0;
+    const outputEl = document.getElementById("outputBox");
+    const totalEl = document.getElementById("totalFound");
+    const pillsEl = document.getElementById("typePills");
+    if (outputEl) outputEl.textContent = t("output_placeholder");
+    if (totalEl) totalEl.textContent = formatTotal(0);
+    if (pillsEl) pillsEl.innerHTML = "";
+    if (copyBtn) copyBtn.disabled = true;
   });
 
   clearBtn?.addEventListener("click", () => {
@@ -120,6 +350,13 @@ function initToolPage() {
   });
 
   redactBtn?.addEventListener("click", runRedaction);
+
+  inputEl.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      runRedaction();
+    }
+  });
 
   styleButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -132,13 +369,73 @@ function initToolPage() {
 
   copyBtn?.addEventListener("click", async () => {
     if (!state.lastRedactedText) return;
-    await navigator.clipboard.writeText(state.lastRedactedText);
-    const old = copyBtn.textContent;
-    copyBtn.textContent = "Copied!";
-    setTimeout(() => {
-      copyBtn.textContent = old;
-    }, 1400);
+    try {
+      await navigator.clipboard.writeText(state.lastRedactedText);
+      copyBtn.textContent = t("btn_copied");
+      setTimeout(() => {
+        copyBtn.textContent = t("btn_copy");
+      }, 1400);
+    } catch {
+      copyBtn.textContent = t("btn_copy_failed");
+      setTimeout(() => {
+        copyBtn.textContent = t("btn_copy");
+      }, 1400);
+    }
   });
+}
+
+function renderModelInfo(data) {
+  const badgeEl = document.getElementById("modelStatusBadge");
+  if (!badgeEl) return;
+
+  const isTrained = data.status === "trained";
+  badgeEl.textContent = isTrained ? t("model_trained") : t("model_untrained");
+  badgeEl.className = `status-badge${isTrained ? " trained" : ""}`;
+
+  const precEl = document.getElementById("metricPrecision");
+  const recEl = document.getElementById("metricRecall");
+  const f1El = document.getElementById("metricF1");
+  const metaEl = document.getElementById("modelMetaText");
+  const tbody = document.getElementById("perLabelBody");
+
+  const fmt = (val) => (typeof val === "number" ? `${(val * 100).toFixed(1)}%` : "—");
+  if (precEl) precEl.textContent = fmt(data.overall?.precision);
+  if (recEl) recEl.textContent = fmt(data.overall?.recall);
+  if (f1El) f1El.textContent = fmt(data.overall?.f1);
+
+  if (metaEl && data.dataset?.test_rows_used) {
+    const docs = data.dataset.test_rows_used.toLocaleString();
+    const toks = data.dataset.test_tokens.toLocaleString();
+    metaEl.textContent =
+      state.lang === "ar"
+        ? `${data.model_name} • تم التقييم على ${docs} مستند اختبار (${toks} رمز).`
+        : `${data.model_name} • Evaluated on ${docs} held-out test documents (${toks} tokens).`;
+  }
+
+  if (tbody) {
+    tbody.innerHTML = "";
+    for (const row of data.per_label || []) {
+      const tr = document.createElement("tr");
+      const labelTd = document.createElement("td");
+      const strong = document.createElement("strong");
+      strong.textContent = row.label;
+      labelTd.appendChild(strong);
+      tr.appendChild(labelTd);
+
+      const cells = [
+        `${(row.precision * 100).toFixed(1)}%`,
+        `${(row.recall * 100).toFixed(1)}%`,
+        `${(row.f1 * 100).toFixed(1)}%`,
+        row.support.toLocaleString(),
+      ];
+      for (const text of cells) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+  }
 }
 
 async function initModelPage() {
@@ -148,46 +445,20 @@ async function initModelPage() {
   try {
     const resp = await fetch("/api/model-info");
     const data = await resp.json();
-
-    const isTrained = data.status === "trained";
-    badgeEl.textContent = isTrained ? "Trained & Active" : "Untrained (Regex fallback)";
-    badgeEl.className = `status-badge${isTrained ? " trained" : ""}`;
-
-    const precEl = document.getElementById("metricPrecision");
-    const recEl = document.getElementById("metricRecall");
-    const f1El = document.getElementById("metricF1");
-    const metaEl = document.getElementById("modelMetaText");
-    const tbody = document.getElementById("perLabelBody");
-
-    const fmt = (val) => (typeof val === "number" ? `${(val * 100).toFixed(1)}%` : "—");
-    if (precEl) precEl.textContent = fmt(data.overall?.precision);
-    if (recEl) recEl.textContent = fmt(data.overall?.recall);
-    if (f1El) f1El.textContent = fmt(data.overall?.f1);
-
-    if (metaEl && data.dataset?.test_rows_used) {
-      metaEl.textContent = `${data.model_name} • Evaluated on ${data.dataset.test_rows_used.toLocaleString()} held-out test documents (${data.dataset.test_tokens.toLocaleString()} tokens).`;
-    }
-
-    if (tbody) {
-      tbody.innerHTML = "";
-      for (const row of data.per_label || []) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${row.label}</strong></td>
-          <td>${(row.precision * 100).toFixed(1)}%</td>
-          <td>${(row.recall * 100).toFixed(1)}%</td>
-          <td>${(row.f1 * 100).toFixed(1)}%</td>
-          <td>${row.support.toLocaleString()}</td>
-        `;
-        tbody.appendChild(tr);
-      }
-    }
-  } catch (err) {
-    badgeEl.textContent = "API Unavailable";
+    state.modelData = data;
+    renderModelInfo(data);
+  } catch {
+    badgeEl.textContent = t("model_unavailable");
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const langBtn = document.getElementById("langToggle");
+  langBtn?.addEventListener("click", () => {
+    applyLanguage(state.lang === "ar" ? "en" : "ar");
+  });
+
+  applyLanguage(state.lang);
   initToolPage();
   initModelPage();
 });

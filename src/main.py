@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -34,10 +35,17 @@ def _get_redactor() -> HybridRedactor:
     return _get_redactor._cached
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    _get_redactor()
+    yield
+
+
 app = FastAPI(
     title="DataShield API",
     description="Hybrid ML + Regex Personal Data Redaction Tool",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

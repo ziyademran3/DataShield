@@ -20,6 +20,8 @@ class RegexRule:
     pattern: re.Pattern[str]
 
 
+_DIGIT_TRANS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
 REGEX_RULES: tuple[RegexRule, ...] = (
     RegexRule("email", "EMAIL", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
     RegexRule("nid", "NATIONAL ID", re.compile(r"\b[23]\d{13}\b")),
@@ -74,9 +76,10 @@ class HybridRedactor:
         self.ml_threshold = ml_threshold
 
     def _detect_regex(self, text: str) -> list[_CandidateSpan]:
+        normalized = text.translate(_DIGIT_TRANS)
         candidates: list[_CandidateSpan] = []
         for rule in REGEX_RULES:
-            for match in rule.pattern.finditer(text):
+            for match in rule.pattern.finditer(normalized):
                 if match.start() < match.end():
                     candidates.append(
                         _CandidateSpan(
