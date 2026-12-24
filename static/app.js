@@ -40,7 +40,7 @@ const I18N = {
     btn_add: "Add",
     btn_upload: "Upload file",
     btn_download_txt: "Download .txt",
-    btn_download_json: "Export JSON",
+    btn_download_pdf: "Export PDF",
     audit_title: "Detection Audit Log",
     th_category: "Category",
     th_detected: "Detected",
@@ -126,7 +126,7 @@ const I18N = {
     btn_add: "إضافة",
     btn_upload: "رفع ملف",
     btn_download_txt: "تحميل .txt",
-    btn_download_json: "تصدير JSON",
+    btn_download_pdf: "تصدير PDF",
     audit_title: "سجل التدقيق والعناصر المكتشفة",
     th_category: "الفئة",
     th_detected: "النص المكتشف",
@@ -253,7 +253,7 @@ async function runRedaction() {
   const redactBtn = document.getElementById("redactBtn");
   const copyBtn = document.getElementById("copyBtn");
   const downloadTxtBtn = document.getElementById("downloadTxtBtn");
-  const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+  const downloadPdfBtn = document.getElementById("downloadPdfBtn");
   const auditSection = document.getElementById("auditSection");
   if (!inputEl || !outputEl) return;
 
@@ -269,7 +269,7 @@ async function runRedaction() {
     state.lastTotal = 0;
     if (copyBtn) copyBtn.disabled = true;
     if (downloadTxtBtn) downloadTxtBtn.disabled = true;
-    if (downloadJsonBtn) downloadJsonBtn.disabled = true;
+    if (downloadPdfBtn) downloadPdfBtn.disabled = true;
     if (auditSection) auditSection.hidden = true;
     if (totalEl) totalEl.textContent = formatTotal(0);
     if (pillsEl) pillsEl.innerHTML = "";
@@ -310,7 +310,7 @@ async function runRedaction() {
     const hasOutput = Boolean(state.lastRedactedText);
     if (copyBtn) copyBtn.disabled = !hasOutput;
     if (downloadTxtBtn) downloadTxtBtn.disabled = !hasOutput;
-    if (downloadJsonBtn) downloadJsonBtn.disabled = !hasOutput;
+    if (downloadPdfBtn) downloadPdfBtn.disabled = !hasOutput;
 
     outputEl.innerHTML = "";
     for (const part of data.parts || []) {
@@ -528,13 +528,129 @@ function triggerDownload(filename, content, mimeType) {
 
 function getRedactedFilename(extOverride) {
   if (!state.loadedFileName) {
-    return extOverride === "json" ? "datashield_report.json" : "datashield_redacted.txt";
+    return extOverride === "pdf" ? "datashield_redacted" : "datashield_redacted.txt";
   }
   const dotIdx = state.loadedFileName.lastIndexOf(".");
   const base = dotIdx > 0 ? state.loadedFileName.slice(0, dotIdx) : state.loadedFileName;
   const origExt = dotIdx > 0 ? state.loadedFileName.slice(dotIdx + 1).toLowerCase() : "txt";
-  if (extOverride === "json") return `${base}_report.json`;
+  if (extOverride === "pdf") return `${base}_redacted`;
   return `${base}_redacted.${origExt === "csv" ? "csv" : "txt"}`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function exportRedactedPdf() {
+  if (!state.lastResponse || !state.lastRedactedText) return;
+
+  const isAr = state.lang === "ar";
+  const dir = isAr ? "rtl" : "ltr";
+  const title = getRedactedFilename("pdf");
+  const heading = isAr ? "تقرير النص بعد الإخفاء — DataShield" : "DataShield — Redacted Output";
+  const metaParts = [
+    `${isAr ? "التاريخ" : "Date"}: ${new Date().toLocaleString(isAr ? "ar-EG" : "en-US")}`,
+    `${isAr ? "العناصر المخفية" : "Redacted items"}: ${state.lastTotal}`,
+  ];
+  if (state.loadedFileName) {
+    metaParts.push(`${isAr ? "الملف" : "File"}: ${escapeHtml(state.loadedFileName)}`);
+  }
+
+  const bodyHtml = (state.lastResponse.parts || [])
+    .map((part) => {
+      const safe = escapeHtml(part.text);
+      return part.is_redacted ? `<mark>${safe}</mark>` : safe;
+    })
+    .join("");
+
+  let frame = document.getElementById("pdfPrintFrame");
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.id = "pdfPrintFrame";
+    frame.style.position = "fixed";
+    frame.style.right = "0";
+    frame.style.bottom = "0";
+    frame.style.width = "0";
+    frame.style.height = "0";
+    frame.style.border = "0";
+    document.body.appendChild(frame);
+  }
+
+  const doc = frame.contentWindow.document;
+  doc.open();
+  doc.write(`<!doctype html>
+<html lang="${state.lang}" dir="${dir}">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(title)}</title>
+  <style>
+    @page { margin: 18mm; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #14161a;
+      margin: 0;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+    .header {
+      border-bottom: 2px solid #14161a;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+    .meta {
+      color: #4b5059;
+      font-size: 12px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .content {
+      white-space: pre-wrap;
+      word-break: break-word;
+      direction: auto;
+      background: #fafaf8;
+      border: 1px solid #d5d7d2;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    mark {
+      background: #fef08a;
+      color: #14161a;
+      padding: 0 3px;
+      border-radius: 3px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>${escapeHtml(heading)}</h1>
+    <div class="meta">${metaParts.map((m) => `<span>${m}</span>`).join("")}</div>
+  </div>
+  <div class="content">${bodyHtml}</div>
+</body>
+</html>`);
+  doc.close();
+
+  const prevTitle = document.title;
+  document.title = title;
+  const restoreTitle = () => {
+    document.title = prevTitle;
+  };
+  window.addEventListener("afterprint", restoreTitle, { once: true });
+  setTimeout(restoreTitle, 3000);
+
+  frame.contentWindow.focus();
+  frame.contentWindow.print();
 }
 
 function handleFileLoad(file, inputEl) {
@@ -570,7 +686,7 @@ function initToolPage() {
   const redactBtn = document.getElementById("redactBtn");
   const copyBtn = document.getElementById("copyBtn");
   const downloadTxtBtn = document.getElementById("downloadTxtBtn");
-  const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+  const downloadPdfBtn = document.getElementById("downloadPdfBtn");
   const uploadBtn = document.getElementById("uploadBtn");
   const fileInput = document.getElementById("fileInput");
   const dropZone = document.getElementById("dropZone");
@@ -654,7 +770,7 @@ function initToolPage() {
     if (auditSection) auditSection.hidden = true;
     if (copyBtn) copyBtn.disabled = true;
     if (downloadTxtBtn) downloadTxtBtn.disabled = true;
-    if (downloadJsonBtn) downloadJsonBtn.disabled = true;
+    if (downloadPdfBtn) downloadPdfBtn.disabled = true;
   });
 
   clearBtn?.addEventListener("click", () => {
@@ -709,21 +825,7 @@ function initToolPage() {
     );
   });
 
-  downloadJsonBtn?.addEventListener("click", () => {
-    if (!state.lastResponse) return;
-    const report = {
-      generated_at: new Date().toISOString(),
-      style: state.style,
-      ml_threshold: state.mlThreshold,
-      allowlist: state.allowlist,
-      ...state.lastResponse,
-    };
-    triggerDownload(
-      getRedactedFilename("json"),
-      JSON.stringify(report, null, 2),
-      "application/json;charset=utf-8"
-    );
-  });
+  downloadPdfBtn?.addEventListener("click", exportRedactedPdf);
 }
 
 function renderModelInfo(data) {
