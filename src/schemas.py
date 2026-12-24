@@ -21,7 +21,7 @@ class RedactRequest(BaseModel):
         description="Case-insensitive terms or domains to exclude from redaction.",
     )
     ml_threshold: float = Field(
-        default=0.55,
+        default=0.65,
         ge=0.1,
         le=0.99,
         description="Minimum confidence threshold for ML token predictions.",

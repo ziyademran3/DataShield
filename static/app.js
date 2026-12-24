@@ -34,7 +34,6 @@ const I18N = {
     style_labels: "Labels [EMAIL]",
     style_bars: "Black bars ████",
     style_partial: "Partial (j***@)",
-    threshold_label: "ML Confidence Threshold",
     allowlist_label: "Allowlist (Never redact)",
     allowlist_placeholder: "e.g. company.io, DataShield",
     btn_add: "Add",
@@ -120,7 +119,6 @@ const I18N = {
     style_labels: "وسوم [EMAIL]",
     style_bars: "أشرطة سوداء ████",
     style_partial: "إخفاء جزئي (j***@)",
-    threshold_label: "حساسية نموذج الذكاء الاصطناعي",
     allowlist_label: "قائمة الاستثناءات (لا تُحجب)",
     allowlist_placeholder: "مثال: company.io, DataShield",
     btn_add: "إضافة",
@@ -191,14 +189,11 @@ function loadSavedAllowlist() {
   }
 }
 
-const savedThreshold = parseFloat(localStorage.getItem("datashield_threshold") || "0.55");
-
 const state = {
   lang: localStorage.getItem("datashield_lang") === "en" ? "en" : "ar",
   style: "labels",
   disabledTypes: new Set(),
   allowlist: loadSavedAllowlist(),
-  mlThreshold: Number.isFinite(savedThreshold) ? savedThreshold : 0.55,
   lastRedactedText: "",
   lastResponse: null,
   lastTotal: 0,
@@ -297,7 +292,6 @@ async function runRedaction() {
         style: state.style,
         disabled_types: Array.from(state.disabledTypes),
         allowlist: state.allowlist,
-        ml_threshold: state.mlThreshold,
       }),
     });
     if (!resp.ok) {
@@ -690,25 +684,11 @@ function initToolPage() {
   const uploadBtn = document.getElementById("uploadBtn");
   const fileInput = document.getElementById("fileInput");
   const dropZone = document.getElementById("dropZone");
-  const thresholdSlider = document.getElementById("thresholdSlider");
-  const thresholdValue = document.getElementById("thresholdValue");
   const allowlistInput = document.getElementById("allowlistInput");
   const addAllowlistBtn = document.getElementById("addAllowlistBtn");
   const styleButtons = document.querySelectorAll("[data-style]");
 
   renderAllowlistChips();
-  if (thresholdSlider && thresholdValue) {
-    thresholdSlider.value = String(state.mlThreshold);
-    thresholdValue.textContent = `${Math.round(state.mlThreshold * 100)}%`;
-    thresholdSlider.addEventListener("input", () => {
-      state.mlThreshold = parseFloat(thresholdSlider.value);
-      thresholdValue.textContent = `${Math.round(state.mlThreshold * 100)}%`;
-      localStorage.setItem("datashield_threshold", String(state.mlThreshold));
-    });
-    thresholdSlider.addEventListener("change", () => {
-      if (inputEl.value.trim()) runRedaction();
-    });
-  }
 
   const submitAllowlist = () => {
     if (!allowlistInput) return;

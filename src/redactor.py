@@ -71,7 +71,7 @@ class _CandidateSpan:
 class HybridRedactor:
     """Detects and redacts PII using Regex rules + trained LogisticRegression model."""
 
-    def __init__(self, model_bundle: dict[str, Any] | None = None, ml_threshold: float = 0.55) -> None:
+    def __init__(self, model_bundle: dict[str, Any] | None = None, ml_threshold: float = 0.65) -> None:
         self.model_bundle = model_bundle
         self.ml_threshold = ml_threshold
 

@@ -499,20 +499,13 @@ footer {
   text-align: right;
 }
 
-/* Settings Strip (Threshold + Allowlist) */
+/* Settings Strip (Allowlist) */
 .settings-strip {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   margin-bottom: 1.25rem;
   padding: 1.15rem 1.5rem;
-}
-
-@media (max-width: 860px) {
-  .settings-strip {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
 }
 
 .setting-group {
@@ -525,28 +518,6 @@ footer {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink);
-}
-
-.setting-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.threshold-badge {
-  font-size: 0.8rem;
-  font-weight: 700;
-  background: var(--accent);
-  color: var(--accent-ink);
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-}
-
-.setting-group input[type="range"] {
-  width: 100%;
-  accent-color: var(--ink);
-  cursor: pointer;
 }
 
 .allowlist-row {
